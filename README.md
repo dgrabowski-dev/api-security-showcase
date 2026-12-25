@@ -73,7 +73,6 @@ Things I've left out on purpose, or haven't got to yet:
 - **No audit log** yet.
 - **Rate limits are per gateway instance** (in-memory limiter).
 - **The `Location` header behind the gateway** is `/notes/{id}`, not `/api/notes/{id}`. Fixing it needs `X-Forwarded-Prefix` handling with a trusted proxy list.
-- **The ZAP job in CI is configured but I haven't seen it run on GitHub yet.** I'll check the report from its first run.
 
 ## Licence
 

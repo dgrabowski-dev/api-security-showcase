@@ -1,0 +1,31 @@
+# Clients only reach the gateway (port 5400). Identity and API are on the internal network only.
+#   cp .env.example .env   # fill in the client secrets
+#   docker compose up --build
+services:
+  gateway:
+    build: { context: ., dockerfile: src/Notes.Gateway/Dockerfile }
+    ports: ["5400:8080"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ReverseProxy__Clusters__identity__Destinations__primary__Address: http://identity:8080/
+      ReverseProxy__Clusters__api__Destinations__primary__Address: http://api:8080/
+    depends_on: [identity, api]
+
+  identity:
+    build: { context: ., dockerfile: src/Notes.Identity/Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Identity: Data Source=/tmp/identity.db
+      Identity__Issuer: http://localhost:5400/
+      Identity__Clients__0__Secret: ${REPORTING_SECRET:?see .env.example}
+      Identity__Clients__1__Secret: ${EDITOR_SECRET:?see .env.example}
+      Identity__Clients__2__Secret: ${ADMIN_SECRET:?see .env.example}
+
+  api:
+    build: { context: ., dockerfile: src/Notes.Api/Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Auth__Issuer: http://localhost:5400/
+      # The issuer is the public gateway address; inside the network, metadata and keys come straight from identity.
+      Auth__MetadataAddress: http://identity:8080/.well-known/openid-configuration
+    depends_on: [identity]

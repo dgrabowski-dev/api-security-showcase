@@ -33,13 +33,14 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # docker-compose.yml requires these, so every compose step (including logs and down) needs them.
+    env:
+      REPORTING_SECRET: ${{ github.run_id }}-reporting-0123456789abcdef
+      EDITOR_SECRET: ${{ github.run_id }}-editor-0123456789abcdefghi
+      ADMIN_SECRET: ${{ github.run_id }}-admin-0123456789abcdefghij
     steps:
       - uses: actions/checkout@v4
       - name: Start the stack
-        env:
-          REPORTING_SECRET: ${{ github.run_id }}-reporting-0123456789abcdef
-          EDITOR_SECRET: ${{ github.run_id }}-editor-0123456789abcdefghi
-          ADMIN_SECRET: ${{ github.run_id }}-admin-0123456789abcdefghij
         run: |
           docker compose up --build --detach --wait --wait-timeout 180 || (docker compose logs; exit 1)
           for i in $(seq 1 30); do curl -fs http://localhost:5400/health && break; sleep 2; done

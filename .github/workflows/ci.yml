@@ -22,7 +22,7 @@ jobs:
         run: dotnet format Notes.slnx --verify-no-changes --no-restore
       - run: dotnet build Notes.slnx --configuration Release --no-restore
       - name: Security tests (identity, API and gateway in memory)
-        run: dotnet test tests/Notes.Tests --configuration Release --no-build
+        run: dotnet test --project tests/Notes.Tests --configuration Release --no-build
       - name: Check for vulnerable packages
         run: |
           dotnet list Notes.slnx package --vulnerable --include-transitive | tee vulnerable.txt
